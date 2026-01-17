@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Login | Registro</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: linear-gradient(135deg, #2e7d32, #81c784);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0;
+    }
+
+    .card {
+      background: white;
+      width: 360px;
+      border-radius: 14px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.25);
+      overflow: hidden;
+      animation: fadeIn 0.6s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ---------- TABS ---------- */
+    .tabs {
+      display: flex;
+      background: #e8f5e9;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 14px;
+      text-align: center;
+      cursor: pointer;
+      font-weight: 600;
+      color: #2e7d32;
+      transition: all 0.3s ease;
+    }
+
+    .tab:hover {
+      background: #c8e6c9;
+    }
+
+    .tab.active {
+      background: white;
+      border-bottom: 3px solid #2e7d32;
+    }
+
+    /* ---------- CONTENT ---------- */
+    .content {
+      padding: 25px;
+    }
+
+    h2 {
+      text-align: center;
+      color: #2e7d32;
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 100%;
+      padding: 11px;
+      margin-bottom: 15px;
+      border-radius: 6px;
+      border: 1px solid #cfd8dc;
+      font-size: 14px;
+      transition: border 0.3s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #66bb6a;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #2e7d32;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 15px;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.1s;
+    }
+
+    button:hover {
+      background: #1b5e20;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .footer-text {
+      margin-top: 15px;
+      text-align: center;
+      font-size: 13px;
+      color: #777;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="card">
+
+  <div class="tabs">
+    <div class="tab active" onclick="mostrarLogin()">Login</div>
+    <div class="tab" onclick="mostrarRegistro()">Registro</div>
+  </div>
+
+  <div class="content">
+
+    <!-- LOGIN -->
+    <div id="login">
+      <h2>🌱 Bienvenido</h2>
+      <input id="user" placeholder="Usuario">
+      <input id="pass" type="password" placeholder="Contraseña">
+      <button onclick="login()">Entrar</button>
+      <div class="footer-text">Sistema de registro de parques</div>
+    </div>
+
+    <!-- REGISTRO -->
+    <div id="registro" class="hidden">
+      <h2>🪴 Crear cuenta</h2>
+      <input id="newUser" placeholder="Nuevo usuario">
+      <input id="newPass" type="password" placeholder="Contraseña">
+      <button onclick="registrar()">Registrar</button>
+      <div class="footer-text">Regístrate para continuar</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const loginDiv = document.getElementById("login");
+  const registroDiv = document.getElementById("registro");
+  const tabs = document.querySelectorAll(".tab");
+
+  const user = document.getElementById("user");
+  const pass = document.getElementById("pass");
+  const newUser = document.getElementById("newUser");
+  const newPass = document.getElementById("newPass");
+
+  function mostrarLogin() {
+    loginDiv.classList.remove("hidden");
+    registroDiv.classList.add("hidden");
+    tabs[0].classList.add("active");
+    tabs[1].classList.remove("active");
+  }
+
+  function mostrarRegistro() {
+    registroDiv.classList.remove("hidden");
+    loginDiv.classList.add("hidden");
+    tabs[1].classList.add("active");
+    tabs[0].classList.remove("active");
+  }
+
+  function login() {
+    fetch("/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        username: user.value,
+        password: pass.value
+      })
+    })
+    .then(r => {
+      if (!r.ok) throw new Error();
+      window.location.href = "/parques-ui";
+    })
+    .catch(() => alert("Credenciales incorrectas"));
+  }
+
+  function registrar() {
+    fetch("/registro", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        username: newUser.value,
+        password: newPass.value
+      })
+    })
+    .then(r => {
+      if (!r.ok) throw new Error();
+      alert("Usuario registrado correctamente 🌱");
+      mostrarLogin();
+    })
+    .catch(() => alert("El usuario ya existe"));
+  }
+</script>
+
+</body>
+</html>

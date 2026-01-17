@@ -1,0 +1,3 @@
+iniciar la app con
+dentro de la carpeta backend
+uvicorn main:app --reload 
